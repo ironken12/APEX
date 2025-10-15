@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BINUS Fitness - High Performance Gear</title>
+    <!-- Tailwind CSS for modern styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts for a clean, modern look -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #111827; /* Dark background */
+            color: #d1d5db; /* Lighter text for dark mode */
+        }
+        .product-card {
+            transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out, opacity 0.3s ease-in-out;
+            border: 1px solid #374151;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        .product-card.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .product-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.2), 0 8px 10px -6px rgb(0 0 0 / 0.2);
+        }
+        .hero-bg {
+            background-image: linear-gradient(rgba(17, 24, 39, 0.8), rgba(17, 24, 39, 0.8)), url('https://placehold.co/1600x900/000000/FFFFFF?text=Elevate+Your+Game');
+            background-size: cover;
+            background-position: center;
+        }
+        .btn-primary {
+            transition: all 0.2s ease-in-out;
+        }
+        .btn-primary:hover {
+            transform: scale(1.05);
+        }
+        .nav-link.active {
+            color: #34d399; /* emerald-400 */
+        }
+        /* Modal, Toast, and Cart Styles */
+        .modal-overlay {
+            transition: opacity 0.3s ease-in-out;
+        }
+        .modal-panel, #cart-panel {
+            transition: transform 0.3s ease-in-out;
+        }
+        #toast-notification {
+            transition: transform 0.3s ease-in-out, opacity 0.3s ease-in-out;
+            transform: translateY(100%);
+            opacity: 0;
+        }
+        #toast-notification.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        .loader {
+            border: 4px solid #374151; /* gray-700 */
+            border-top: 4px solid #34d399; /* emerald-400 */
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-300">
+
+    <!-- Header Section -->
+    <header class="bg-gray-900/80 backdrop-blur-sm sticky top-0 z-40 border-b border-gray-700">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="#" class="text-3xl font-extrabold tracking-tight text-white nav-link" data-page="page-home">BINUS<span class="text-emerald-400">FIT</span></a>
+            <div class="hidden md:flex space-x-8 items-center font-semibold">
+                <a href="#" class="nav-link text-gray-300 hover:text-emerald-400 transition-colors" data-page="page-men">Men</a>
+                <a href="#" class="nav-link text-gray-300 hover:text-emerald-400 transition-colors" data-page="page-women">Women</a>
+                <a href="#" class="nav-link text-gray-300 hover:text-emerald-400 transition-colors" data-page="page-coming-soon">Accessories</a>
+                <a href="#" class="nav-link text-gray-300 hover:text-emerald-400 transition-colors" data-page="page-coming-soon">Sale</a>
+            </div>
+            <div class="flex items-center space-x-5">
+                 <svg id="search-icon" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-400 hover:text-emerald-400 cursor-pointer transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+                <div id="cart-icon" class="relative cursor-pointer">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-400 hover:text-emerald-400 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" /></svg>
+                    <span id="cart-count" class="absolute -top-2 -right-2 bg-emerald-500 text-white text-xs w-5 h-5 flex items-center justify-center rounded-full">0</span>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+        <!-- Home Page Content -->
+        <div id="page-home" class="page-content">
+            <section class="hero-bg h-[60vh] md:h-[80vh] flex items-center justify-center text-center">
+                <div class="container mx-auto px-6">
+                    <h2 class="text-4xl md:text-6xl font-extrabold text-white leading-tight mb-4">Unleash Your Potential</h2>
+                    <p class="text-lg md:text-xl text-gray-300 max-w-2xl mx-auto mb-8">High-performance athletic gear, engineered for the modern athlete.</p>
+                    <a href="#featured-product-grid" class="btn-primary bg-emerald-500 text-gray-900 font-bold py-3 px-8 rounded-full text-lg hover:bg-emerald-400">Shop Featured Gear</a>
+                </div>
+            </section>
+            <section class="container mx-auto px-6 py-20">
+                <div class="text-center mb-12">
+                    <h2 class="text-4xl font-bold tracking-tight text-white">Featured Products</h2>
+                    <p class="mt-4 text-lg text-gray-400">Engineered for peak performance. Built for the dedicated.</p>
+                </div>
+                <div id="featured-product-grid" class="product-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10"></div>
+            </section>
+        </div>
+        <!-- Men's Page Content -->
+        <div id="page-men" class="page-content" style="display: none;">
+             <section class="container mx-auto px-6 py-20">
+                <div class="text-center mb-12"><h2 class="text-4xl font-bold tracking-tight text-white">Men's Collection</h2><p class="mt-4 text-lg text-gray-400">Dominate every workout with gear that's built to last.</p></div>
+                <div id="men-product-grid" class="product-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10"></div>
+            </section>
+        </div>
+        <!-- Women's Page Content -->
+        <div id="page-women" class="page-content" style="display: none;">
+             <section class="container mx-auto px-6 py-20">
+                <div class="text-center mb-12"><h2 class="text-4xl font-bold tracking-tight text-white">Women's Collection</h2><p class="mt-4 text-lg text-gray-400">Find your power in apparel designed for strength and style.</p></div>
+                <div id="women-product-grid" class="product-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10"></div>
+            </section>
+        </div>
+        <!-- Coming Soon Page Content -->
+        <div id="page-coming-soon" class="page-content" style="display: none;">
+             <section class="container mx-auto px-6 py-20"><div class="text-center my-20"><h2 class="text-4xl font-bold tracking-tight text-white">Coming Soon!</h2><p class="mt-4 text-lg text-gray-400">We're working on an exciting new collection. Stay tuned!</p></div></section>
+        </div>
+    </main>
+
+    <!-- Footer Section -->
+    <footer class="bg-gray-900 border-t border-gray-800 mt-12">
+         <div class="container mx-auto px-6 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div><h3 class="text-2xl font-extrabold text-white">BINUS<span class="text-emerald-400">FIT</span></h3><p class="mt-2 text-gray-400">Performance gear for the modern athlete.</p></div>
+                <div><h4 class="text-lg font-semibold text-white">Shop</h4><ul class="mt-4 space-y-2"><li><a href="#" class="text-gray-400 hover:text-emerald-400 nav-link" data-page="page-men">Men's Apparel</a></li><li><a href="#" class="text-gray-400 hover:text-emerald-400 nav-link" data-page="page-women">Women's Apparel</a></li><li><a href="#" class="text-gray-400 hover:text-emerald-400 nav-link" data-page="page-coming-soon">Accessories</a></li></ul></div>
+                <div><h4 class="text-lg font-semibold text-white">Support</h4><ul class="mt-4 space-y-2"><li><a href="#" class="text-gray-400 hover:text-emerald-400">Contact Us</a></li><li><a href="#" class="text-gray-400 hover:text-emerald-400">FAQ</a></li><li><a href="#" class="text-gray-400 hover:text-emerald-400">Shipping & Returns</a></li></ul></div>
+                <div><h4 class="text-lg font-semibold text-white">Stay Connected</h4><p class="mt-4 text-gray-400">Get the latest updates and offers.</p><div class="mt-4 flex"><input type="email" placeholder="Enter your email" class="bg-gray-800 border border-gray-700 rounded-l-md p-2 w-full text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"><button class="bg-emerald-500 text-gray-900 font-bold p-2 rounded-r-md hover:bg-emerald-400">Go</button></div></div>
+            </div>
+            <div class="mt-12 border-t border-gray-800 pt-8 text-center text-gray-500"><p>&copy; 2025 BINUS Fitness. All Rights Reserved.</p></div>
+        </div>
+    </footer>
+
+    <!-- MODALS AND OVERLAYS -->
+    <!-- Shopping Cart Panel -->
+    <div id="cart-container" class="hidden fixed inset-0 z-50">
+        <div id="cart-overlay" class="modal-overlay absolute inset-0 bg-black/60 opacity-0"></div>
+        <div id="cart-panel" class="relative h-full w-full max-w-md bg-gray-800 shadow-2xl ml-auto transform translate-x-full flex flex-col">
+            <div class="flex justify-between items-center p-6 border-b border-gray-700"><h2 class="text-2xl font-bold text-white">Your Cart</h2><button id="close-cart-btn" class="text-gray-400 hover:text-white text-3xl">&times;</button></div>
+            <div id="cart-items" class="flex-grow p-6 overflow-y-auto"></div>
+            <div class="p-6 border-t border-gray-700">
+                <div class="flex justify-between items-center mb-4"><span class="text-lg font-semibold text-gray-300">Subtotal</span><span id="cart-subtotal" class="text-xl font-bold text-white">IDR 0</span></div>
+                <button class="w-full bg-emerald-500 text-gray-900 font-bold py-3 rounded-lg hover:bg-emerald-400 transition-colors btn-primary">Proceed to Checkout</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick View Modal -->
+    <div id="quick-view-container" class="hidden fixed inset-0 z-50">
+        <div id="quick-view-overlay" class="modal-overlay absolute inset-0 bg-black/60 opacity-0"></div>
+        <div id="quick-view-panel" class="modal-panel relative w-full max-w-4xl bg-gray-800 rounded-lg shadow-2xl m-auto transform scale-95 opacity-0">
+             <!-- Content will be injected by JS -->
+        </div>
+    </div>
+    
+    <!-- Search Overlay -->
+    <div id="search-container" class="hidden fixed inset-0 z-50">
+        <div id="search-overlay" class="modal-overlay absolute inset-0 bg-black/80 opacity-0"></div>
+        <div id="search-panel" class="relative w-full max-w-2xl mx-auto mt-20">
+            <input type="text" id="search-input" placeholder="Search for products..." class="w-full p-4 bg-gray-700 text-white text-lg rounded-lg border border-gray-600 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <div id="search-results" class="mt-4 max-h-96 overflow-y-auto"></div>
+        </div>
+        <button id="close-search-btn" class="absolute top-6 right-8 text-white text-4xl">&times;</button>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast-notification" class="fixed bottom-5 right-5 bg-emerald-500 text-gray-900 font-bold py-3 px-6 rounded-lg shadow-lg z-50"></div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- STATE MANAGEMENT ---
+            let cart = [];
+            const allProducts = {};
+
+            // --- MOCK DATA ---
+            const mockData = {
+                featured: [
+                    { id: 'feat-001', name: 'Aero-Tech Training Shorts', description: 'Engineered for maximum mobility, these lightweight, breathable shorts feature advanced moisture-wicking technology to keep you cool and dry through your toughest workouts.', price: { amount: 650000, currency: 'IDR' }, image: 'https://placehold.co/600x600/1f2937/4ade80?text=Aero-Tech', tag: 'New Arrival', sizes: ['S', 'M', 'L', 'XL'] },
+                    { id: 'feat-002', name: 'Element-Proof Running Jacket', description: 'Don\'t let the weather dictate your run. This wind and water-resistant jacket provides a protective barrier while remaining breathable, featuring reflective details for low-light visibility.', price: { amount: 125, currency: 'AUD' }, image: 'https://placehold.co/600x600/1f2937/4ade80?text=Element-Proof', tag: 'Bestseller', sizes: ['M', 'L', 'XL'] },
+                    { id: 'feat-003', name: 'Flex-Fit Yoga Leggings', description: 'Experience total freedom of movement. Our signature four-way stretch fabric is buttery-soft, fully opaque, and moves with you for complete comfort and confidence in any pose.', price: { amount: 95, currency: 'SGD' }, image: 'https://placehold.co/600x600/1f2937/4ade80?text=Flex-Fit', tag: null, sizes: ['XS', 'S', 'M'] }
+                ],
+                men: [
+                    { id: 'men-001', name: 'Men\'s Apex Compression Shirt', description: 'Optimize your performance and accelerate recovery. This shirt features targeted compression zones to support key muscle groups, increasing blood flow and reducing fatigue.', price: { amount: 850000, currency: 'IDR' }, image: 'https://placehold.co/600x600/1f2937/6ee7b7?text=Apex+Shirt', tag: 'Performance', sizes: ['S', 'M', 'L'] },
+                    { id: 'feat-002', name: 'Element-Proof Running Jacket', description: 'Don\'t let the weather dictate your run. This wind and water-resistant jacket provides a protective barrier while remaining breathable, featuring reflective details for low-light visibility.', price: { amount: 125, currency: 'AUD' }, image: 'https://placehold.co/600x600/1f2937/4ade80?text=Element-Proof', tag: 'Bestseller', sizes: ['M', 'L', 'XL'] }
+                ],
+                women: [
+                    { id: 'wom-001', name: 'Women\'s Velocity Tank', description: 'Stay cool when your workout heats up. This ultra-light and breathable tank is designed for maximum airflow and comfort, making it a staple for any intense training session.', price: { amount: 85, currency: 'SGD' }, image: 'https://placehold.co/600x600/1f2937/a78bfa?text=Velocity+Tank', tag: 'New Arrival', sizes: ['XS', 'S', 'M', 'L'] },
+                    { id: 'feat-003', name: 'Flex-Fit Yoga Leggings', description: 'Experience total freedom of movement. Our signature four-way stretch fabric is buttery-soft, fully opaque, and moves with you for complete comfort and confidence in any pose.', price: { amount: 95, currency: 'SGD' }, image: 'https://placehold.co/600x600/1f2937/4ade80?text=Flex-Fit', tag: null, sizes: ['XS', 'S', 'M'] }
+                ]
+            };
+            Object.values(mockData).flat().forEach(p => {if (p && p.id) allProducts[p.id] = p});
+
+            // --- UI SELECTORS ---
+            const mainContent = document.querySelector('main');
+            const pages = document.querySelectorAll('.page-content');
+            const navLinks = document.querySelectorAll('.nav-link');
+            const toastElement = document.getElementById('toast-notification');
+            // Cart
+            const cartContainer = document.getElementById('cart-container');
+            const cartPanel = document.getElementById('cart-panel');
+            const closeCartBtn = document.getElementById('close-cart-btn');
+            const cartIcon = document.getElementById('cart-icon');
+            const cartItemsContainer = document.getElementById('cart-items');
+            const cartSubtotalElement = document.getElementById('cart-subtotal');
+            const cartCountElement = document.getElementById('cart-count');
+            // Quick View
+            const quickViewContainer = document.getElementById('quick-view-container');
+            const quickViewPanel = document.getElementById('quick-view-panel');
+            // Search
+            const searchContainer = document.getElementById('search-container');
+            const searchIcon = document.getElementById('search-icon');
+            const closeSearchBtn = document.getElementById('close-search-btn');
+            const searchInput = document.getElementById('search-input');
+            const searchResultsContainer = document.getElementById('search-results');
+
+            // --- GENERIC UI FUNCTIONS ---
+            const formatPrice = (price) => new Intl.NumberFormat('en-US', { style: 'currency', currency: price.currency, minimumFractionDigits: 0 }).format(price.amount);
+            const showToast = (message) => {
+                toastElement.textContent = message;
+                toastElement.classList.add('show');
+                setTimeout(() => toastElement.classList.remove('show'), 2000);
+            };
+
+            const toggleOverlay = (container, show) => {
+                const overlay = container.querySelector('.modal-overlay');
+                const panel = container.querySelector('.modal-panel, #cart-panel, #search-panel');
+                if (show) {
+                    container.classList.remove('hidden');
+                    document.body.style.overflow = 'hidden';
+                    setTimeout(() => {
+                        overlay.classList.remove('opacity-0');
+                        panel.classList.remove('translate-x-full', 'scale-95', 'opacity-0');
+                    }, 10);
+                } else {
+                    overlay.classList.add('opacity-0');
+                    if (panel.id === 'cart-panel') panel.classList.add('translate-x-full');
+                    else panel.classList.add('scale-95', 'opacity-0');
+                    document.body.style.overflow = '';
+                    setTimeout(() => container.classList.add('hidden'), 300);
+                }
+            };
+            
+            // --- CART LOGIC ---
+            const updateCart = () => {
+                renderCartItems();
+                updateCartSubtotal();
+                const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+                cartCountElement.textContent = totalItems;
+            };
+            const addToCart = (productId, fromModal = false) => {
+                const existingItem = cart.find(item => item.id === productId);
+                if (existingItem) existingItem.quantity++;
+                else cart.push({ ...allProducts[productId], quantity: 1 });
+                updateCart();
+                showToast(`${allProducts[productId].name} added to cart!`);
+                if(fromModal) toggleOverlay(quickViewContainer, false);
+            };
+            const changeQuantity = (productId, change) => {
+                const item = cart.find(item => item.id === productId);
+                if (item) {
+                    item.quantity += change;
+                    if (item.quantity <= 0) cart = cart.filter(cartItem => cartItem.id !== productId);
+                    updateCart();
+                }
+            };
+            const renderCartItems = () => {
+                if (cart.length === 0) {
+                    cartItemsContainer.innerHTML = `<div class="text-center text-gray-400 py-10">Your cart is empty.</div>`;
+                    return;
+                }
+                cartItemsContainer.innerHTML = cart.map(item => `
+                    <div class="flex items-center space-x-4 mb-4"><img src="${item.image}" alt="${item.name}" class="w-20 h-20 rounded-md object-cover"><div class="flex-grow"><h4 class="font-bold text-white">${item.name}</h4><p class="text-sm text-gray-400">${formatPrice(item.price)}</p></div><div class="flex items-center space-x-3 bg-gray-700 p-1 rounded-md"><button class="cart-quantity-btn px-2" data-product-id="${item.id}" data-change="-1">-</button><span class="font-bold w-6 text-center">${item.quantity}</span><button class="cart-quantity-btn px-2" data-product-id="${item.id}" data-change="1">+</button></div></div>`).join('');
+            };
+            const updateCartSubtotal = () => {
+                const subtotal = cart.reduce((sum, item) => sum + item.price.amount * item.quantity, 0);
+                cartSubtotalElement.textContent = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(subtotal);
+            };
+
+            // --- QUICK VIEW LOGIC ---
+            const renderQuickView = (productId) => {
+                const product = allProducts[productId];
+                quickViewPanel.innerHTML = `
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 p-8"><img src="${product.image}" alt="${product.name}" class="w-full h-full object-cover rounded-lg"><div><button id="close-quick-view" class="absolute top-4 right-4 text-gray-400 text-3xl">&times;</button><h2 class="text-3xl font-bold text-white mb-2">${product.name}</h2><p class="text-2xl font-bold text-emerald-400 mb-4">${formatPrice(product.price)}</p><p class="text-gray-300 mb-6">${product.description}</p><div class="mb-6"><h4 class="font-semibold text-white mb-2">Size</h4><div class="flex space-x-2">${product.sizes.map(size => `<button class="border border-gray-600 rounded-md px-4 py-2 hover:bg-emerald-500 hover:text-gray-900">${size}</button>`).join('')}</div></div><button class="quick-view-add-btn w-full bg-emerald-500 text-gray-900 font-bold py-3 rounded-lg btn-primary" data-product-id="${product.id}">Add to Cart</button></div></div>`;
+                toggleOverlay(quickViewContainer, true);
+            };
+            
+            // --- SEARCH LOGIC ---
+            const performSearch = (query) => {
+                if (!query) {
+                    searchResultsContainer.innerHTML = ''; return;
+                }
+                const results = Object.values(allProducts).filter(p => p.name.toLowerCase().includes(query.toLowerCase()));
+                if(results.length === 0) {
+                     searchResultsContainer.innerHTML = `<p class="text-gray-400 p-4">No products found for "${query}"</p>`; return;
+                }
+                searchResultsContainer.innerHTML = results.map(product => `
+                    <div class="flex items-center space-x-4 p-3 bg-gray-800 rounded-lg mb-2 hover:bg-gray-700 cursor-pointer search-result-item" data-product-id="${product.id}"><img src="${product.image}" class="w-16 h-16 rounded-md object-cover"><div class="flex-grow"><h4 class="font-bold text-white">${product.name}</h4><p class="text-sm text-emerald-400">${formatPrice(product.price)}</p></div></div>`).join('');
+            };
+
+            // --- PRODUCT & PAGE RENDERING ---
+            const renderProducts = (containerId, products) => {
+                const grid = document.getElementById(containerId);
+                if (!grid) return;
+                grid.innerHTML = '<div class="loader mx-auto col-span-full"></div>';
+                
+                setTimeout(() => {
+                    grid.innerHTML = '';
+                    products.forEach((product, index) => {
+                        const card = document.createElement('div');
+                        card.className = 'product-card bg-gray-800/50 rounded-lg shadow-lg overflow-hidden flex flex-col';
+                        card.style.transitionDelay = `${index * 100}ms`;
+                        
+                        card.innerHTML = `<div class="relative"><img src="${product.image}" alt="${product.name}" class="w-full h-72 object-cover">${product.tag ? `<span class="absolute top-4 right-4 bg-emerald-500 text-gray-900 text-xs font-bold px-3 py-1 rounded-full">${product.tag}</span>` : ''}<div class="absolute inset-0 bg-black/20 opacity-0 hover:opacity-100 transition-opacity flex items-center justify-center"><button class="quick-view-btn bg-white/80 text-black font-bold py-2 px-4 rounded-lg backdrop-blur-sm" data-product-id="${product.id}">Quick View</button></div></div><div class="p-6 flex flex-col flex-grow"><h3 class="text-xl font-bold text-white mb-2">${product.name}</h3><p class="text-gray-400 mb-4 flex-grow text-sm">${product.description.substring(0, 100)}...</p><div class="flex justify-between items-center mt-auto"><span class="text-2xl font-extrabold text-white">${formatPrice(product.price)}</span><button class="add-to-cart-btn bg-emerald-500 text-gray-900 font-bold py-2 px-4 rounded-lg hover:bg-emerald-400 flex items-center space-x-2 btn-primary" data-product-id="${product.id}"><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path d="M3 1a1 1 0 000 2h1.22l.305 1.222a.997.997 0 00.01.042l1.358 5.43-.893.892C3.74 11.846 4.632 14 6.414 14H15a1 1 0 000-2H6.414l1-1H14a1 1 0 00.894-.553l3-6A1 1 0 0017 3H6.28l-.31-1.243A1 1 0 005 1H3zM16 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM6.5 18a1.5 1.5 0 100-3 1.5 1.5 0 000 3z" /></svg></button></div></div>`;
+                        grid.appendChild(card);
+                    });
+
+                    const observer = new IntersectionObserver((entries) => {
+                        entries.forEach(entry => {
+                            if (entry.isIntersecting) {
+                                entry.target.classList.add('is-visible');
+                                observer.unobserve(entry.target);
+                            }
+                        });
+                    }, { threshold: 0.1 });
+                    grid.querySelectorAll('.product-card').forEach(card => observer.observe(card));
+                }, 1000); // Simulate network delay
+            };
+            const showPage = (pageId) => {
+                pages.forEach(page => page.style.display = page.id === pageId ? 'block' : 'none');
+                navLinks.forEach(link => link.classList.toggle('active', link.dataset.page === pageId));
+                window.scrollTo(0, 0);
+            };
+
+            // --- EVENT LISTENERS ---
+            navLinks.forEach(link => link.addEventListener('click', (e) => {
+                e.preventDefault();
+                showPage(link.dataset.page);
+            }));
+            mainContent.addEventListener('click', (e) => {
+                if (e.target.closest('.add-to-cart-btn')) addToCart(e.target.closest('.add-to-cart-btn').dataset.productId);
+                if (e.target.closest('.quick-view-btn')) renderQuickView(e.target.closest('.quick-view-btn').dataset.productId);
+            });
+            // Cart Listeners
+            cartIcon.addEventListener('click', () => toggleOverlay(cartContainer, true));
+            closeCartBtn.addEventListener('click', () => toggleOverlay(cartContainer, false));
+            cartContainer.addEventListener('click', (e) => {
+                if (e.target.id === 'cart-overlay') toggleOverlay(cartContainer, false);
+                const button = e.target.closest('.cart-quantity-btn');
+                if(button) changeQuantity(button.dataset.productId, parseInt(button.dataset.change));
+            });
+            // Quick View Listeners
+            quickViewContainer.addEventListener('click', (e) => {
+                if (e.target.id === 'quick-view-overlay' || e.target.id === 'close-quick-view') toggleOverlay(quickViewContainer, false);
+                if (e.target.closest('.quick-view-add-btn')) addToCart(e.target.closest('.quick-view-add-btn').dataset.productId, true);
+            });
+            // Search Listeners
+            searchIcon.addEventListener('click', () => {
+                toggleOverlay(searchContainer, true);
+                searchInput.focus();
+            });
+            closeSearchBtn.addEventListener('click', () => toggleOverlay(searchContainer, false));
+            searchContainer.addEventListener('click', (e) => {
+                if (e.target.id === 'search-overlay') toggleOverlay(searchContainer, false);
+                const item = e.target.closest('.search-result-item');
+                if (item) {
+                     toggleOverlay(searchContainer, false);
+                     renderQuickView(item.dataset.productId);
+                }
+            });
+            searchInput.addEventListener('input', () => performSearch(searchInput.value));
+
+            // --- INITIALIZATION ---
+            const initializeApp = () => {
+                 showPage('page-home');
+                 navLinks[0].classList.add('active');
+                 renderProducts('featured-product-grid', mockData.featured);
+                 renderProducts('men-product-grid', mockData.men);
+                 renderProducts('women-product-grid', mockData.women); // Bug fix: was mock.women
+            };
+
+            initializeApp();
+        });
+    </script>
+</body>
+</html>
+
